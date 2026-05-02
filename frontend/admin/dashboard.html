@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Admin Dashboard</title>
+    <link rel="stylesheet" href="../css/common.css">
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="../index.html">Makeflow Admin</a>
+      <nav class="nav">
+        <a href="../index.html">Store</a>
+        <a href="../unit/dashboard.html">Unit Dashboard</a>
+        <a href="../tracking.html">Track Order</a>
+      </nav>
+    </header>
+    <main class="layout">
+      <section class="panel row">
+        <h1 style="margin-right:auto">Operations Dashboard</h1>
+        <button id="refreshButton" class="secondary">Refresh</button>
+      </section>
+      <section class="grid">
+        <div class="panel">
+          <h2>Units</h2>
+          <div id="units"></div>
+        </div>
+        <div class="panel">
+          <h2>Orders</h2>
+          <div id="orders"></div>
+        </div>
+      </section>
+    </main>
+    <script src="../js/api.js"></script>
+    <script src="../js/admin.js"></script>
+  </body>
+</html>

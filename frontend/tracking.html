@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Track Order</title>
+    <link rel="stylesheet" href="css/common.css">
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="index.html">Makeflow</a>
+      <nav class="nav">
+        <a href="index.html">Store</a>
+        <a href="unit/dashboard.html">Unit Dashboard</a>
+        <a href="admin/dashboard.html">Admin</a>
+      </nav>
+    </header>
+    <main class="layout">
+      <section class="panel">
+        <h1>Track Order</h1>
+        <div class="row">
+          <input id="orderId" placeholder="Order ID">
+          <button id="trackButton">Track</button>
+        </div>
+      </section>
+      <section class="panel stack" id="trackingResult"></section>
+    </main>
+    <script src="js/api.js"></script>
+    <script src="js/tracking.js"></script>
+  </body>
+</html>

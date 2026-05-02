@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Unit Dashboard</title>
+    <link rel="stylesheet" href="../css/common.css">
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="../index.html">Makeflow Unit</a>
+      <nav class="nav">
+        <a href="../index.html">Store</a>
+        <a href="../tracking.html">Track Order</a>
+        <a href="../admin/dashboard.html">Admin</a>
+      </nav>
+    </header>
+    <main class="layout">
+      <section class="panel">
+        <h1>Manufacturing Unit Dashboard</h1>
+        <div class="row">
+          <select id="unitSelect"></select>
+          <button id="heartbeatButton" class="success">Send Heartbeat</button>
+          <button id="refreshButton" class="secondary">Refresh</button>
+        </div>
+        <p class="muted" id="heartbeatText">Select a unit and send heartbeat to mark it online.</p>
+      </section>
+      <section class="grid" id="assignments"></section>
+    </main>
+    <script src="../js/api.js"></script>
+    <script src="../js/unit.js"></script>
+  </body>
+</html>
