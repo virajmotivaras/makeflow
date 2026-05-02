@@ -32,6 +32,69 @@ services:
       - postgres
       - redis
 
+  production-unit-a:
+    build: ./production_service
+    ports:
+      - "18101:8000"
+    environment:
+      UNIT_NAME: Production Unit A
+      UNIT_CITY: Pune
+      UNIT_LATITUDE: 18.5204
+      UNIT_LONGITUDE: 73.8567
+      UNIT_CAPABILITIES: shirt,trouser,uniform
+      UNIT_MAX_DAILY_CAPACITY: 30
+      CENTRAL_API_URL: http://backend:8000
+      PRODUCTION_API_URL: http://production-unit-a:8000
+      PRODUCTION_PUBLIC_URL: http://localhost:18101
+      LOCAL_DB_PATH: /data/production.db
+    volumes:
+      - production_unit_a_data:/data
+      - ./production_service:/app
+    depends_on:
+      - backend
+
+  production-unit-b:
+    build: ./production_service
+    ports:
+      - "18102:8000"
+    environment:
+      UNIT_NAME: Production Unit B
+      UNIT_CITY: Nashik
+      UNIT_LATITUDE: 19.9975
+      UNIT_LONGITUDE: 73.7898
+      UNIT_CAPABILITIES: shirt,trouser
+      UNIT_MAX_DAILY_CAPACITY: 20
+      CENTRAL_API_URL: http://backend:8000
+      PRODUCTION_API_URL: http://production-unit-b:8000
+      PRODUCTION_PUBLIC_URL: http://localhost:18102
+      LOCAL_DB_PATH: /data/production.db
+    volumes:
+      - production_unit_b_data:/data
+      - ./production_service:/app
+    depends_on:
+      - backend
+
+  production-unit-c:
+    build: ./production_service
+    ports:
+      - "18103:8000"
+    environment:
+      UNIT_NAME: Production Unit C
+      UNIT_CITY: Ahmedabad
+      UNIT_LATITUDE: 23.0225
+      UNIT_LONGITUDE: 72.5714
+      UNIT_CAPABILITIES: uniform,shirt
+      UNIT_MAX_DAILY_CAPACITY: 50
+      CENTRAL_API_URL: http://backend:8000
+      PRODUCTION_API_URL: http://production-unit-c:8000
+      PRODUCTION_PUBLIC_URL: http://localhost:18103
+      LOCAL_DB_PATH: /data/production.db
+    volumes:
+      - production_unit_c_data:/data
+      - ./production_service:/app
+    depends_on:
+      - backend
+
   postgres:
     image: postgis/postgis:16-3.4
     environment:
@@ -50,3 +113,6 @@ services:
 
 volumes:
   makeflow_postgres_data:
+  production_unit_a_data:
+  production_unit_b_data:
+  production_unit_c_data:

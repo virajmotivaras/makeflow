@@ -2,6 +2,33 @@ let units = [];
 let selectedUnitId = null;
 let heartbeatTimer = null;
 
+function selectedUnit() {
+  selectedUnitId = Number(document.querySelector("#unitSelect").value);
+  return units.find((unit) => unit.id === selectedUnitId);
+}
+
+async function productionApi(path, options = {}) {
+  const unit = selectedUnit();
+  if (!unit || !unit.production_public_url) {
+    throw new Error("Selected unit does not have a production service URL");
+  }
+
+  const response = await fetch(`${unit.production_public_url}${path}`, {
+    headers: {
+      "Content-Type": "application/json",
+      ...(options.headers || {}),
+    },
+    ...options,
+  });
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({ detail: "Production request failed" }));
+    throw new Error(error.detail || "Production request failed");
+  }
+
+  return response.json();
+}
+
 async function loadUnits() {
   units = await api("/units");
   const select = document.querySelector("#unitSelect");
@@ -12,67 +39,65 @@ async function loadUnits() {
 }
 
 async function sendHeartbeat() {
-  selectedUnitId = Number(document.querySelector("#unitSelect").value);
-  const unit = await api("/units/heartbeat", {
-    method: "POST",
-    body: JSON.stringify({ unit_id: selectedUnitId, status: "online" }),
-  });
-  document.querySelector("#heartbeatText").textContent = `${unit.name} is online. Last heartbeat sent now.`;
+  const unit = selectedUnit();
+  await productionApi("/heartbeat", { method: "POST" });
+  document.querySelector("#heartbeatText").textContent = `${unit.name} production service is online. Last heartbeat sent now.`;
 }
 
 async function loadAssignments() {
-  selectedUnitId = Number(document.querySelector("#unitSelect").value);
-  const assignments = await api(`/assignments?unit_id=${selectedUnitId}`);
+  const jobs = await productionApi("/jobs");
   const container = document.querySelector("#assignments");
 
-  if (assignments.length === 0) {
-    container.innerHTML = `<article class="card"><p class="muted">No assignments for this unit.</p></article>`;
+  if (jobs.length === 0) {
+    container.innerHTML = `<article class="card"><p class="muted">No production jobs for this unit.</p></article>`;
     return;
   }
 
-  container.innerHTML = assignments
+  container.innerHTML = jobs
     .map(
-      (assignment) => `
+      (job) => `
         <article class="card">
-          <h3>Assignment #${assignment.id}</h3>
-          <p>Order #${assignment.order_id}</p>
-          <p>${statusPill(assignment.status)}</p>
+          <h3>${job.product_name}</h3>
+          <p>Order #${job.order_id} • Assignment #${job.assignment_id}</p>
+          <p>${job.customer_name} • ${job.delivery_city}</p>
+          <p>Size ${job.size} • Qty ${job.quantity}</p>
+          <p>${statusPill(job.status)}</p>
           <div class="row">
-            <button class="success" onclick="acceptAssignment(${assignment.id})">Accept</button>
-            <button class="danger" onclick="rejectAssignment(${assignment.id})">Reject</button>
+            <button class="success" onclick="acceptJob(${job.order_id})">Accept</button>
+            <button class="danger" onclick="rejectJob(${job.order_id})">Reject</button>
           </div>
           <label>Status update</label>
-          <select id="status-${assignment.order_id}">
+          <select id="status-${job.order_id}">
             <option value="in_production">In production</option>
             <option value="quality_check">Quality check</option>
             <option value="packed">Packed</option>
             <option value="shipped">Shipped</option>
             <option value="delivered">Delivered</option>
           </select>
-          <input id="note-${assignment.order_id}" placeholder="Optional note">
-          <button class="secondary" onclick="updateOrderStatus(${assignment.order_id})">Send Update</button>
+          <input id="note-${job.order_id}" placeholder="Optional note">
+          <button class="secondary" onclick="updateOrderStatus(${job.order_id})">Send Update</button>
         </article>
       `,
     )
     .join("");
 }
 
-async function acceptAssignment(id) {
-  await api(`/assignments/${id}/accept`, { method: "POST" });
+async function acceptJob(orderId) {
+  await productionApi(`/jobs/${orderId}/accept`, { method: "POST" });
   await loadAssignments();
 }
 
-async function rejectAssignment(id) {
-  await api(`/assignments/${id}/reject`, { method: "POST" });
+async function rejectJob(orderId) {
+  await productionApi(`/jobs/${orderId}/reject`, { method: "POST" });
   await loadAssignments();
 }
 
 async function updateOrderStatus(orderId) {
   const status = document.querySelector(`#status-${orderId}`).value;
   const note = document.querySelector(`#note-${orderId}`).value;
-  await api(`/orders/${orderId}/status-updates`, {
+  await productionApi(`/jobs/${orderId}/status-updates`, {
     method: "POST",
-    body: JSON.stringify({ unit_id: selectedUnitId, status, note }),
+    body: JSON.stringify({ status, note }),
   });
   await loadAssignments();
 }

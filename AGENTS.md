@@ -7,8 +7,9 @@ This file applies to the entire `makeflow` repository.
 Makeflow is a Dockerized demo application with:
 
 - `frontend/`: plain HTML, CSS, and JavaScript served by nginx.
-- `backend/`: Python FastAPI API, assignment worker, SQLAlchemy models, and seed data.
-- `docker-compose.yml`: local runtime for frontend, backend, worker, Postgres/PostGIS, and Redis.
+- `backend/`: central Python FastAPI API for orders, units, assignments, catalog, tracking, SQLAlchemy models, and seed data.
+- `production_service/`: edge Python FastAPI app run once per manufacturing unit.
+- `docker-compose.yml`: local runtime for frontend, central backend, worker, Postgres/PostGIS, Redis, and per-unit production services.
 
 Make changes inside this repository folder only.
 
@@ -38,6 +39,9 @@ Open:
 - Admin dashboard: `http://localhost:3000/admin/dashboard.html`
 - API docs: `http://localhost:18010/docs`
 - Health check: `http://localhost:18010/health`
+- Production Unit A: `http://localhost:18101/health`
+- Production Unit B: `http://localhost:18102/health`
+- Production Unit C: `http://localhost:18103/health`
 
 ## Build And Verification
 
@@ -57,10 +61,10 @@ docker compose up --build
 Then verify the demo flow:
 
 1. Place an order from the store.
-2. Turn on a manufacturing unit heartbeat from the unit dashboard.
-3. Confirm the admin dashboard shows unit availability and assignments.
-4. Accept an assignment from the unit dashboard.
-5. Update production status and confirm tracking reflects the change.
+2. Send a manufacturing unit heartbeat from the unit dashboard.
+3. Confirm the central backend dispatches the order to that unit's Production Service.
+4. Accept a production job from the unit dashboard.
+5. Update production status and confirm tracking reflects the central synced change.
 
 ## Backend Notes
 
@@ -72,6 +76,15 @@ Then verify the demo flow:
 - Domain models live under `backend/app/modules/*/models.py`.
 - Shared orchestration logic belongs in `backend/app/services/`.
 - Background assignment processing belongs in `backend/app/workers/`.
+- Central assignment dispatch to edge production services belongs in `backend/app/services/production_dispatcher.py`.
+
+## Production Service Notes
+
+- App entrypoint: `production_service/app/main.py`.
+- Each instance generates or persists its own `unit_code` unless `UNIT_CODE` is explicitly provided.
+- Each instance registers with the central Unit Service using `UNIT_NAME`, location/capability metadata, `PRODUCTION_API_URL`, `PRODUCTION_PUBLIC_URL`, and `CENTRAL_API_URL`.
+- Local production jobs and updates are stored in SQLite at `LOCAL_DB_PATH`.
+- Production services receive jobs from the central Assignment Service, then sync acceptance/rejection/status back to the central backend.
 
 ## Frontend Notes
 

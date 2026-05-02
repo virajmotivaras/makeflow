@@ -3,6 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import settings
 from app.database import Base, SessionLocal, engine
+from app.migrations import run_startup_migrations
 from app.modules.assignments import models as assignment_models
 from app.modules.assignments.routes import router as assignments_router
 from app.modules.manufacturing_units import models as unit_models
@@ -35,6 +36,7 @@ app.include_router(production_router)
 @app.on_event("startup")
 def startup():
     Base.metadata.create_all(bind=engine)
+    run_startup_migrations()
     db = SessionLocal()
     try:
         seed_data(db)

@@ -18,6 +18,8 @@ def serialize_unit(unit):
         "longitude": unit.longitude,
         "status": unit.status,
         "capabilities": unit.capabilities,
+        "production_api_url": unit.production_api_url,
+        "production_public_url": unit.production_public_url,
         "max_daily_capacity": unit.max_daily_capacity,
         "current_load": unit.current_load,
         "last_seen_at": unit.last_seen_at.isoformat() if unit.last_seen_at else None,
